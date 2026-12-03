@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Meu Dicionário</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f8fb,#0e1424);--card:light-dark(#fff,#161e33);--ink:light-dark(#14213d,#e8ecf6);
+  --mute:light-dark(#5b6478,#9aa3b8);--line:light-dark(#e2e6ee,#26304a);--acc:#f2a541;--blue:light-dark(#1d3f8f,#8fb0ff);
+  --soft:light-dark(#eef2fb,#1c2742);--ok:#2f9e6e;--bad:#d64545}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.serif{font-family:"Source Serif 4",Georgia,serif}
+header{background:#14213d;color:#fff;padding:14px max(4vw,14px) 0;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.top h1{margin:0;font:700 22px "Source Serif 4",serif}
+.sync{font-size:13px;opacity:.8;display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:#888}.dot.on{background:#4cd38a}.dot.err{background:var(--bad)}
+nav{display:flex;gap:2px;margin-top:10px;overflow-x:auto}
+nav button{background:none;border:0;color:#c9d2e8;padding:12px 16px;font:600 15px Inter,sans-serif;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:#fff;border-color:var(--acc)}
+main{max-width:980px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+textarea,input[type=text],input[type=search],input[type=password]{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+button{font:600 15px Inter,sans-serif;cursor:pointer;border-radius:10px}
+.btn{background:#1d3f8f;color:#fff;border:0;padding:12px 20px;min-height:44px}
+.btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.acc{background:var(--acc);color:#14213d}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute);font-size:14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.log{margin-top:12px;display:grid;gap:4px;font-size:14px}
+.log .bad{color:var(--bad)}
+/* entrada */
+.entry{display:grid;gap:22px}
+.ehead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.ehead h2{font:700 clamp(32px,6vw,42px)/1.05 "Source Serif 4",serif;margin:0}
+.phon{font:400 17px Inter,sans-serif;color:var(--mute)}
+.play{background:var(--soft);border:0;color:var(--blue);width:44px;height:44px;border-radius:50%;font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--soft);color:var(--blue)}
+.sec>.lab{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;margin-bottom:10px}
+.sec>.lab::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--c,var(--blue))}
+.sec>.lab small{font-weight:400;color:var(--mute);font-size:13px}
+.trs{display:flex;flex-wrap:wrap;gap:8px}
+.trs span{font:600 20px "Source Serif 4",serif;background:light-dark(#fff6e6,#3a2c12);border:1px solid light-dark(#f6d9a4,#6b5221);padding:6px 14px;border-radius:10px}
+.cls{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.clsH{background:#14213d;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.clsH small{color:#c9d2e8;font-weight:400}
+.sense{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;padding:14px;border-top:1px solid var(--line)}
+.sense:first-of-type{border-top:0}
+.num{width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-size:13px;font-weight:700}
+.ln{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:baseline}
+.ln b{font-size:12px;color:var(--mute);font-weight:600}
+.ln.pt2{color:var(--blue)}
+.exb{grid-column:2;margin-top:8px;background:var(--soft);border-radius:10px;padding:10px 12px;border-left:4px solid var(--acc)}
+.exb .t{font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.exb i{display:block}
+.exb .p{color:var(--mute);font-size:15px}
+details.more>summary{cursor:pointer;padding:10px 14px;color:var(--blue);font-size:14px;font-weight:600;border-top:1px solid var(--line);list-style:none}
+.sa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sbox{border:1px solid var(--line);border-radius:12px;padding:14px}
+.sbox.syn{--c:var(--ok);background:light-dark(#f1faf5,#14271f)}
+.sbox.ant{--c:var(--bad);background:light-dark(#fdf2f2,#2c1719)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:20px;font:500 14px Inter,sans-serif;min-height:36px}
+.none{color:var(--mute);font-size:14px}
+.links{font-size:14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding-top:14px;border-top:1px solid var(--line)}
+.wt{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:16px}
+.wt th{width:130px;text-align:left;vertical-align:top;padding:12px 14px;background:var(--soft);color:var(--blue);font-weight:600;font-size:14px;border-bottom:1px solid var(--line)}
+.wt td{padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--line)}
+.wt tr.cl th,.wt tr.cl td{border-top:3px solid var(--line)}
+.wt .big{font:700 22px "Source Serif 4",serif}
+.wt tr.tr1 td{background:light-dark(#fff6e6,#3a2c12)}
+.wt .en{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.wt b+.en{display:inline}
+.mean+.mean{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.exq{font-style:italic}
+details.more{border:1px solid var(--line);border-radius:12px}
+details.more>summary{border-top:0}
+.mh{margin:12px 14px 0;font-weight:700}
+@media(max-width:600px){.wt th{width:96px;padding:10px;font-size:13px}.wt td{padding:10px}}
+@media(max-width:600px){.sa{grid-template-columns:minmax(0,1fr)}.sense{grid-template-columns:minmax(0,1fr)}.exb{grid-column:1}.num{display:none}}
+a{color:var(--blue)}
+/* dicionário */
+.az{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 0}
+.az button{width:34px;height:34px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;padding:0}
+.az button:disabled{opacity:.3;cursor:default}
+.letter{font:700 28px "Source Serif 4",serif;color:var(--acc);margin:20px 0 4px;border-bottom:2px solid var(--line)}
+.item{display:flex;justify-content:space-between;gap:10px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.item:hover{background:var(--soft)}
+.item b{font:600 18px "Source Serif 4",serif}
+.item span.t{color:var(--mute);font-size:14px}
+.lvl{font-size:12px;color:var(--mute);white-space:nowrap}
+/* flash */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--soft);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font:700 26px "Source Serif 4",serif}
+.stat span{font-size:13px;color:var(--mute)}
+.groups{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.groups button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;font-size:14px}
+.groups button.on{background:#14213d;color:#fff;border-color:#14213d}
+.flash{min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;position:relative}
+.flash .big{font:700 clamp(34px,8vw,54px)/1.1 "Source Serif 4",serif}
+.flash.back{align-items:stretch;text-align:left;cursor:default}
+.bar{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.step{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin:22px 0 10px}
+.step:first-child{margin-top:0}
+.step span{width:28px;height:28px;border-radius:50%;background:#14213d;color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.letters button{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 0;display:grid;line-height:1.2}
+.letters button b{font:700 20px "Source Serif 4",serif}
+.letters button small{font-size:11px;color:var(--mute)}
+.letters button.on{border-color:var(--blue);background:var(--soft)}
+.letters button.on b{color:var(--blue)}
+.letters button:disabled{opacity:.35;cursor:default}
+.btn.sm{padding:8px 14px;min-height:38px;font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.seg button{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:12px;text-align:left;display:grid;gap:2px}
+.seg button small{font-weight:400;color:var(--mute);font-size:13px}
+.seg button.on{border-color:var(--blue);background:var(--soft)}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.qcard{margin-top:14px;text-align:center;padding:28px 20px}
+.qlab{color:var(--mute);font-size:14px;margin-bottom:8px}
+.qword{font:700 clamp(32px,8vw,52px)/1.1 "Source Serif 4",serif;margin:0 0 6px;overflow-wrap:anywhere}
+.qword.pt{font-size:clamp(24px,6vw,36px)}
+.qhint{color:var(--mute);font-size:14px;margin-bottom:18px}
+.qin{display:flex;gap:8px;max-width:520px;margin:0 auto}
+.qin input{flex:1;font-size:18px!important;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:620px;margin:0 auto}
+.opts button{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:16px 12px;font-size:16px;min-height:60px}
+.opts button:hover{border-color:var(--blue)}
+.opts button.right{border-color:var(--ok);background:light-dark(#e8f7ef,#143024)}
+.opts button.wrongp{border-color:var(--bad);background:light-dark(#fdecec,#3a1a1d)}
+.fb{border-radius:12px;padding:16px;margin:18px auto 0;max-width:620px;text-align:left}
+.fb.ok{background:light-dark(#e8f7ef,#143024);border:2px solid var(--ok)}
+.fb.bad{background:light-dark(#fdecec,#3a1a1d);border:2px solid var(--bad)}
+.fb h4{margin:0 0 8px;font-size:20px}
+.fb.ok h4{color:var(--ok)}.fb.bad h4{color:var(--bad)}
+.fb p{margin:4px 0}
+.fb .row{margin-top:12px}
+.qdet{max-width:720px;margin:16px auto 0;text-align:left}
+.qdet>summary{cursor:pointer;color:var(--blue);font-weight:600;padding:8px 0}
+.sum{font:700 64px/1 "Source Serif 4",serif;color:var(--blue)}
+.elist{display:grid;gap:0}
+.erow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.erow b{font:600 18px "Source Serif 4",serif}
+.erow .t{color:var(--mute);font-size:14px}
+.cnt{background:light-dark(#fdecec,#3a1a1d);color:var(--bad);font-size:12px;font-weight:700;padding:3px 8px;border-radius:12px;white-space:nowrap}
+.badge{background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:1px 7px;margin-left:4px}
+.badge:empty{display:none}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.qin{flex-direction:column}}
+dialog{border:0;border-radius:16px;padding:0;max-width:720px;width:94vw;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.close{position:sticky;top:0;float:right;margin:10px;background:var(--soft);border:0;width:40px;height:40px;border-radius:50%;color:var(--ink)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.entry h2{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Meu Dicionário</h1><div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">só neste aparelho</span></div></div>
+  <nav id="nav">
+    <button data-v="add" class="on">Adicionar</button>
+    <button data-v="dict">Dicionário</button>
+    <button data-v="flash">Flashcards</button>
+    <button data-v="err">Erros <span class="badge" id="errBadge"></span></button>
+    <button data-v="cfg">Sincronizar</button>
+  </nav>
+</header>
+<main>
+<section id="v-add">
+  <div class="card">
+    <label for="inp"><b>Palavras em inglês</b> <span class="mute">— uma por linha ou separadas por vírgula. Aperte Enter.</span></label>
+    <textarea id="inp" placeholder="happy, break down, although"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="go">Buscar e salvar</button><span class="mute" id="total"></span></div>
+    <div class="log" id="log"></div>
+  </div>
+  <div id="out"></div>
+</section>
+
+<section id="v-dict" hidden>
+  <div class="card">
+    <input type="search" id="q" placeholder="Procurar em inglês ou português">
+    <div class="az" id="az"></div>
+  </div>
+  <div class="card" id="list"></div>
+</section>
+
+<section id="v-flash" hidden>
+  <div id="setup">
+    <div class="card"><div class="stats" id="stats"></div></div>
+    <div class="card">
+      <div class="step"><span>1</span>Quais letras você quer revisar?</div>
+      <div class="letters" id="letters"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost sm" id="lToday"></button>
+        <button class="btn ghost sm" id="lAll">Todas</button>
+        <button class="btn ghost sm" id="lNone">Limpar</button>
+      </div>
+      <p class="mute" id="lCount"></p>
+
+      <div class="step"><span>2</span>Como você quer responder?</div>
+      <div class="seg" id="mode">
+        <button data-m="type"><b>Digitar</b><small>Você escreve a resposta</small></button>
+        <button data-m="choice"><b>Múltipla escolha</b><small>Escolhe entre 4 opções</small></button>
+        <button data-m="mix"><b>Misto</b><small>Escolha nas novas, digita nas que já sabe</small></button>
+      </div>
+
+      <div class="step"><span>3</span>O que aparece na pergunta?</div>
+      <div class="seg" id="dir">
+        <button data-d="en"><b>Inglês</b><small>você responde em português</small></button>
+        <button data-d="pt"><b>Português</b><small>você responde em inglês</small></button>
+      </div>
+
+      <div class="step"><span>4</span>Quantas palavras?</div>
+      <div class="seg" id="qty">
+        <button data-n="10"><b>10</b></button><button data-n="20"><b>20</b></button><button data-n="0"><b>Todas</b></button>
+      </div>
+      <button class="btn acc" id="start" style="width:100%;margin-top:20px">Começar revisão</button>
+    </div>
+  </div>
+  <div id="quiz" hidden>
+    <div class="qtop"><button class="btn ghost sm" id="quit">✕ Sair</button><span id="qInfo" class="mute"></span><span id="qScore" class="mute"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="card qcard" id="qc"></div>
+  </div>
+</section>
+
+<section id="v-err" hidden>
+  <div class="card">
+    <h3 style="margin-top:0;font-size:20px">Palavras para refazer</h3>
+    <p class="mute">Toda palavra que você erra vem para cá. Quando acertar na revisão de erros, ela sai da lista.</p>
+    <button class="btn acc" id="redo" style="width:100%"></button>
+  </div>
+  <div class="card" id="errList"></div>
+</section>
+
+<section id="v-cfg" hidden>
+  <div class="card">
+    <h3 style="margin-top:0">Usar no celular e no computador</h3>
+    <p class="mute">Cole aqui a sua chave do GitHub (token com permissão <b>gist</b>). As palavras ficam salvas num arquivo privado da sua conta e aparecem em todos os aparelhos onde você colar a mesma chave.</p>
+    <input type="password" id="tok" placeholder="ghp_...">
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="saveTok">Conectar</button>
+      <button class="btn ghost" id="syncNow">Sincronizar agora</button>
+      <button class="btn ghost" id="off">Desconectar</button>
+    </div>
+    <p class="mute" id="cfgMsg"></p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Backup</h3>
+    <div class="row">
+      <button class="btn ghost" id="exp">Baixar backup</button>
+      <label class="btn ghost" style="display:inline-flex;align-items:center">Restaurar backup<input type="file" id="imp" accept=".json" hidden></label>
+    </div>
+  </div>
+</section>
+</main>
+<dialog id="dlg"><button class="close" id="dlgX" aria-label="Fechar">✕</button><div id="dlgBody" style="padding:20px"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const strip = h => { const d = document.createElement("div"); d.innerHTML = h || ""; return d.textContent.trim(); };
+const today = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const GROUPS = ["A-C","D-F","G-I","J-L","M-O","P-R","S-U","V-Z"];
+const LS = "meuDic2";
+const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("show"), 2500); };
+
+const mem = {};
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch { mem[k] = v; } }
+};
+let S;
+try { S = JSON.parse(store.get(LS)) } catch {}
+S ||= { words:{}, deleted:{}, log:{}, updated:0 };
+let cfg = {}; try { cfg = JSON.parse(store.get(LS+"cfg") || "{}"); } catch {}
+const persist = (push = true) => { S.updated = Date.now(); store.set(LS, JSON.stringify(S)); if (push) queueSync(); };
+
+/* ---------- navegação ---------- */
+function show(v) {
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll("main>section").forEach(s => s.hidden = s.id !== "v-"+v);
+  if (v === "dict") renderDict(); if (v === "flash" && !(Q && !$("#quiz").hidden)) startFlash(); if (v === "err") renderErr();
+}
+$("#nav").onclick = e => { if (e.target.dataset.v) show(e.target.dataset.v); };
+
+/* ---------- busca automática ---------- */
+const getJSON = async (u, ms = 12000) => {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(u, { signal: c.signal }); return r.ok ? await r.json() : null; } catch { return null; } finally { clearTimeout(t); }
+};
+async function tr(text) {
+  if (!text) return "";
+  const j = await getJSON("https://api.mymemory.translated.net/get?langpair=en|pt-BR&q=" + encodeURIComponent(text.slice(0, 450)));
+  const t = j?.responseData?.translatedText || "";
+  return /MYMEMORY WARNING|QUERY LENGTH/i.test(t) ? "" : t;
+}
+async function trWord(w) {
+  const j = await getJSON("https://api.mymemory.translated.net/get?langpair=en|pt-BR&q=" + encodeURIComponent(w));
+  const set = new Set(); const add = t => { t = strip(t).toLowerCase().replace(/[.!;]+$/,"").trim(); if (/\p{L}/u.test(t) && t.length < 35 && t !== w && !/warning/i.test(t)) set.add(t); };
+  add(j?.responseData?.translatedText);
+  (j?.matches || []).filter(m => m.match >= 0.75 && (+m.quality || 70) >= 50).sort((a,b) => b.match - a.match).forEach(m => add(m.translation));
+  return [...set].slice(0, 5);
+}
+
+async function lookup(w) {
+  const [dict, syn, ant, pt] = await Promise.all([
+    getJSON("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(w)),
+    getJSON("https://api.datamuse.com/words?max=15&rel_syn=" + encodeURIComponent(w)),
+    getJSON("https://api.datamuse.com/words?max=12&rel_ant=" + encodeURIComponent(w)),
+    trWord(w)
+  ]);
+  const e = { word:w, phonetic:"", audio:"", meanings:[], syn:[], ant:[], pt, box:0, due:"", added:Date.now(), updated:Date.now() };
+  const S1 = new Set(), A1 = new Set();
+  if (Array.isArray(dict)) {
+    const byPos = {};
+    dict.forEach(d => {
+      e.phonetic ||= d.phonetic || (d.phonetics||[]).find(p => p.text)?.text || "";
+      e.audio ||= (d.phonetics||[]).find(p => p.audio)?.audio || "";
+      d.meanings.forEach(m => {
+        (m.synonyms||[]).forEach(x => S1.add(x)); (m.antonyms||[]).forEach(x => A1.add(x));
+        const arr = byPos[m.partOfSpeech] ||= [];
+        m.definitions.forEach(df => { (df.synonyms||[]).forEach(x => S1.add(x)); (df.antonyms||[]).forEach(x => A1.add(x)); if (arr.length < 5) arr.push({ d: df.definition, ex: df.example || "" }); });
+      });
+    });
+    e.meanings = Object.entries(byPos).map(([pos, defs]) => ({ pos, defs })).sort((a, b) => b.defs.length - a.defs.length);
+  }
+  if (!e.meanings.length) { // reserva: Wiktionary (bom para expressões como "break down")
+    const wk = await getJSON("https://en.wiktionary.org/api/rest_v1/page/definition/" + encodeURIComponent(w.replace(/ /g, "_")));
+    (wk?.en || []).forEach(m => {
+      const defs = m.definitions.map(df => ({ d: strip(df.definition), ex: strip((df.examples||[])[0] || (df.parsedExamples||[])[0]?.example || "") })).filter(x => x.d).slice(0, 5);
+      if (defs.length) e.meanings.push({ pos: m.partOfSpeech.toLowerCase(), defs });
+    });
+  }
+  (syn||[]).forEach(x => S1.add(x.word)); (ant||[]).forEach(x => A1.add(x.word));
+  e.syn = [...S1].filter(x => x !== w).slice(0, 18); e.ant = [...A1].filter(x => x !== w).slice(0, 12);
+  if (!e.meanings.length && !e.pt.length) throw new Error("não encontrei essa palavra");
+  // traduz as 3 primeiras definições e exemplos de cada classe
+  await Promise.all(e.meanings.flatMap(m => m.defs.slice(0, 3).map(async x => { [x.dt, x.et] = await Promise.all([tr(x.d), tr(x.ex)]); })));
+  return e;
+}
+
+async function addWords() {
+  const list = [...new Set($("#inp").value.split(/[,\n;]+/).map(x => x.trim().toLowerCase().replace(/\s+/g, " ")).filter(Boolean))];
+  if (!list.length) return;
+  $("#inp").value = ""; $("#log").innerHTML = ""; $("#out").innerHTML = "";
+  for (const w of list) {
+    const l = document.createElement("div"); l.textContent = "Buscando " + w + "…"; $("#log").prepend(l);
+    try {
+      const e = await lookup(w);
+      const old = S.words[w]; if (old) { e.box = old.box; e.due = old.due; e.added = old.added; }
+      S.words[w] = e; delete S.deleted[w]; persist();
+      l.textContent = "✓ " + w + (old ? " (atualizada)" : " salva");
+      $("#out").insertAdjacentHTML("afterbegin", `<div class="card">${entryHTML(e)}</div>`);
+    } catch (err) { l.className = "bad"; l.textContent = "✕ " + w + ": " + err.message; }
+  }
+  updTotal();
+}
+$("#go").onclick = addWords;
+$("#inp").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); addWords(); } };
+const updTotal = () => $("#total").textContent = Object.keys(S.words).length + " palavras no seu dicionário";
+
+const POS = { noun:"Substantivo", verb:"Verbo", adjective:"Adjetivo", adverb:"Advérbio", pronoun:"Pronome", preposition:"Preposição", conjunction:"Conjunção", interjection:"Interjeição", determiner:"Determinante", article:"Artigo", numeral:"Numeral", phrase:"Expressão", idiom:"Expressão idiomática", "phrasal verb":"Phrasal verb", particle:"Partícula", prefix:"Prefixo", suffix:"Sufixo" };
+const posPT = p => POS[p] || (p[0]?.toUpperCase() + p.slice(1));
+const senseHTML = (x, n) => `<div class="sense"><span class="num">${n}</span><div>
+  <div class="ln"><b>EN</b><span>${esc(x.d)}</span></div>
+  ${x.dt ? `<div class="ln pt2"><b>PT</b><span>${esc(x.dt)}</span></div>` : ""}</div>
+  ${x.ex ? `<div class="exb"><div class="t">Exemplo</div><i>“${esc(x.ex)}”</i>${x.et ? `<span class="p">${esc(x.et)}</span>` : ""}</div>` : ""}</div>`;
+const tagsHTML = (arr, empty) => arr.length ? `<div class="tags">${arr.map(s => `<button data-add="${esc(s)}" title="Adicionar ao dicionário">${esc(s)}</button>`).join("")}</div>` : `<p class="none">${empty}</p>`;
+function entryHTML(e) {
+  return `<div class="entry">
+  <div class="ehead">
+    <h2>${esc(e.word)}</h2><span class="phon">${esc(e.phonetic)}</span>
+    ${e.audio ? `<button class="play" data-audio="${esc(e.audio)}" aria-label="Ouvir pronúncia">▶</button>` : ""}
+  </div>
+  <table class="wt">
+    <tr class="tr1"><th>Tradução</th><td class="big">${esc(e.pt.join(", ") || "—")}</td></tr>
+    ${e.meanings.map(m => { const ex = m.defs.find(x => x.ex); return `
+    <tr class="cl"><th>Classe</th><td><b>${esc(posPT(m.pos))}</b> <span class="en">(${esc(m.pos)})</span></td></tr>
+    <tr><th>Significado</th><td>${m.defs.slice(0, 2).map(x => `<div class="mean">${esc(x.dt || x.d)}${x.dt ? `<span class="en">${esc(x.d)}</span>` : ""}</div>`).join("")}</td></tr>
+    <tr><th>Exemplo</th><td>${ex ? `<div class="exq">“${esc(ex.ex)}”</div>${ex.et ? `<span class="en">${esc(ex.et)}</span>` : ""}` : `<span class="en">Sem exemplo</span>`}</td></tr>`; }).join("")}
+    <tr class="cl"><th>Sinônimos</th><td>${tagsHTML(e.syn.slice(0, 10), "Nenhum encontrado")}</td></tr>
+    <tr><th>Antônimos</th><td>${tagsHTML(e.ant.slice(0, 10), "Nenhum encontrado")}</td></tr>
+  </table>
+  ${e.meanings.some(m => m.defs.length > 2) ? `<details class="more"><summary>Ver todos os significados</summary>
+    ${e.meanings.map(m => `<p class="mh">${esc(posPT(m.pos))}</p>${m.defs.map((x, k) => senseHTML(x, k + 1)).join("")}`).join("")}</details>` : ""}
+  <div class="links"><span class="mute" style="font-size:13px">Toque num sinônimo ou antônimo para salvá-lo também.</span>
+    <a href="https://dictionary.cambridge.org/dictionary/english-portuguese/${encodeURIComponent(e.word.replace(/ /g,"-"))}" target="_blank" rel="noopener">Abrir no Cambridge ↗</a>
+    ${S.words[e.word] ? `<a href="#" data-del="${esc(e.word)}" style="color:var(--bad)">Excluir palavra</a>` : ""}</div>
+  </div>`;
+}
+document.addEventListener("click", ev => {
+  const t = ev.target;
+  if (t.dataset.audio) { new Audio(t.dataset.audio).play().catch(() => toast("Não deu para tocar o áudio")); }
+  else if (t.dataset.add) { $("#dlg").open && $("#dlg").close(); show("add"); $("#inp").value = t.dataset.add; addWords(); }
+  else if (t.dataset.del) { ev.preventDefault(); if (t.dataset.sure) { const w = t.dataset.del; delete S.words[w]; S.deleted[w] = Date.now(); persist(); $("#dlg").open && $("#dlg").close(); renderDict(); updTotal(); toast(w + " excluída"); } else { t.dataset.sure = 1; t.textContent = "Clique de novo para confirmar"; } }
+  else if (t.dataset.open) { $("#dlgBody").innerHTML = entryHTML(S.words[t.dataset.open]); $("#dlg").showModal(); }
+});
+$("#dlgX").onclick = () => $("#dlg").close();
+
+/* ---------- dicionário ---------- */
+function renderDict() {
+  const q = $("#q").value.trim().toLowerCase();
+  const all = Object.keys(S.words).sort((a,b) => a.localeCompare(b));
+  const ws = all.filter(w => !q || w.includes(q) || S.words[w].pt.join(" ").includes(q));
+  const have = new Set(all.map(w => w[0].toUpperCase()));
+  $("#az").innerHTML = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(L => `<button ${have.has(L) ? "" : "disabled"} data-jump="${L}">${L}</button>`).join("");
+  let h = `<p class="mute" style="margin:0">${ws.length} de ${all.length} palavras</p>`, last = "";
+  ws.forEach(w => { const L = w[0].toUpperCase(); if (L !== last) { h += `<div class="letter" id="L-${L}">${L}</div>`; last = L; }
+    const e = S.words[w]; h += `<div class="item" data-open="${esc(w)}"><span data-open="${esc(w)}"><b data-open="${esc(w)}">${esc(w)}</b> <span class="t" data-open="${esc(w)}">${esc(e.pt.slice(0,2).join(", "))}</span></span><span class="lvl">${"●".repeat(Math.min(e.box,5))}${"○".repeat(5-Math.min(e.box,5))}</span></div>`; });
+  $("#list").innerHTML = all.length ? h : `<p class="mute">Seu dicionário está vazio. Adicione palavras na primeira aba.</p>`;
+}
+$("#q").oninput = renderDict;
+$("#az").onclick = e => { const L = e.target.dataset.jump; if (L) document.getElementById("L-"+L)?.scrollIntoView({ behavior:"smooth" }); };
+
+/* ---------- flashcards: escolher letras, responder e conferir ---------- */
+const INT = [0, 1, 3, 7, 14, 30];
+const addDays = n => { const d = new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const dayNum = () => { const d = new Date(); return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 864e5); };
+const todayGroup = () => GROUPS[dayNum() % GROUPS.length];
+const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const groupLetters = g => { const [a, b] = g.split("-"); return AZ.filter(c => c >= a && c <= b); };
+let pref = { letters: groupLetters(todayGroup()), mode: "type", dir: "en", n: "20" };
+try { Object.assign(pref, JSON.parse(store.get(LS + "pref") || "{}")); } catch {}
+const savePref = () => store.set(LS + "pref", JSON.stringify(pref));
+const first = w => (w[0] || "").toUpperCase();
+
+function streak() { let n = 0; const d = new Date(); for (;;) { const k = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); if (S.log[k]) { n++; d.setDate(d.getDate()-1); } else if (n === 0 && k === today()) d.setDate(d.getDate()-1); else break; } return n; }
+function stats() {
+  const ws = Object.values(S.words);
+  $("#stats").innerHTML = [[ws.length,"palavras"],[S.log[today()]||0,"respondidas hoje"],[streak(),"dias seguidos"],[ws.filter(e => e.wrong > 0).length,"para refazer"]].map(([n,t]) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`).join("");
+}
+function updBadge() { const n = Object.values(S.words).filter(e => e.wrong > 0).length; $("#errBadge").textContent = n || ""; }
+
+function startFlash() { // tela de configuração
+  $("#setup").hidden = false; $("#quiz").hidden = true; stats();
+  const count = {}; Object.keys(S.words).forEach(w => { const c = first(w); count[c] = (count[c] || 0) + 1; });
+  $("#letters").innerHTML = AZ.map(L => `<button data-l="${L}" class="${pref.letters.includes(L) ? "on" : ""}" ${count[L] ? "" : "disabled"}><b>${L}</b><small>${count[L] || 0}</small></button>`).join("");
+  const g = todayGroup(); $("#lToday").textContent = "Sugestão de hoje: " + g;
+  const n = Object.keys(S.words).filter(w => pref.letters.includes(first(w))).length;
+  const usable = pref.letters.filter(L => count[L]);
+  $("#lCount").textContent = !pref.letters.length ? "Escolha pelo menos uma letra." : !n ? "Você ainda não tem palavras nessas letras." :
+    `${n} ${n > 1 ? "palavras" : "palavra"} para revisar (${pref.letters.length === 26 ? "todas as letras" : "letras " + usable.join(", ")})`;
+  document.querySelectorAll("#mode button").forEach(b => b.classList.toggle("on", b.dataset.m === pref.mode));
+  document.querySelectorAll("#dir button").forEach(b => b.classList.toggle("on", b.dataset.d === pref.dir));
+  document.querySelectorAll("#qty button").forEach(b => b.classList.toggle("on", b.dataset.n === pref.n));
+  $("#start").disabled = !n; $("#start").style.opacity = n ? 1 : .5;
+}
+$("#letters").onclick = e => { const L = e.target.closest("button")?.dataset.l; if (!L) return; pref.letters = pref.letters.includes(L) ? pref.letters.filter(x => x !== L) : [...pref.letters, L].sort(); savePref(); startFlash(); };
+$("#lToday").onclick = () => { pref.letters = groupLetters(todayGroup()); savePref(); startFlash(); };
+$("#lAll").onclick = () => { pref.letters = [...AZ]; savePref(); startFlash(); };
+$("#lNone").onclick = () => { pref.letters = []; savePref(); startFlash(); };
+$("#mode").onclick = e => { const m = e.target.closest("button")?.dataset.m; if (m) { pref.mode = m; savePref(); startFlash(); } };
+$("#dir").onclick = e => { const d = e.target.closest("button")?.dataset.d; if (d) { pref.dir = d; savePref(); startFlash(); } };
+$("#qty").onclick = e => { const n = e.target.closest("button")?.dataset.n; if (n) { pref.n = n; savePref(); startFlash(); } };
+$("#start").onclick = () => {
+  let ws = Object.keys(S.words).filter(w => pref.letters.includes(first(w)) && S.words[w].pt.length);
+  // primeiro as que estão vencidas ou mais fracas (como no Anki), depois embaralha
+  ws.sort((a, b) => ((S.words[a].due || "") > today()) - ((S.words[b].due || "") > today()) || S.words[a].box - S.words[b].box || Math.random() - .5);
+  if (+pref.n) ws = ws.slice(0, +pref.n);
+  startQuiz(ws.sort(() => Math.random() - .5), false);
+};
+
+/* --- conferir resposta --- */
+const norm = s => strip(String(s)).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)/g, " ")
+  .replace(/[^a-z0-9' -]/g, " ").replace(/^\s*(to|the|an?|o|os|as|um|uma|uns|umas)\s+/, "").replace(/\s+/g, " ").trim();
+function lev(a, b) { const m = a.length, n = b.length; if (!m || !n) return m || n; let p = Array.from({length: n+1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j]+1, c[j-1]+1, p[j-1] + (a[i-1] !== b[j-1])); p = c; } return p[n]; }
+const accepted = e => pref.dir === "en" ? e.pt.flatMap(t => [t, ...t.split(/[,;/]| ou /)]) : [e.word];
+function check(ans, e) {
+  const a = norm(ans); if (!a) return { ok: false };
+  const list = [...new Set(accepted(e).map(norm).filter(Boolean))];
+  if (list.includes(a)) return { ok: true };
+  for (const t of list) { const tol = t.length >= 7 ? 2 : t.length >= 4 ? 1 : 0; if (tol && lev(a, t) <= tol) return { ok: true, almost: t }; }
+  return { ok: false };
+}
+const answerText = e => pref.dir === "en" ? e.pt.join(", ") : e.word;
+const promptText = e => pref.dir === "en" ? e.word : e.pt.slice(0, 3).join(" · ");
+
+/* --- sessão de perguntas --- */
+let Q = null;
+function startQuiz(list, redo) {
+  if (!list.length) { toast("Nenhuma palavra para revisar"); return; }
+  Q = { list, i: 0, right: 0, wrongs: [], redo, answered: false };
+  show("flash"); $("#setup").hidden = true; $("#quiz").hidden = false; drawQ();
+}
+function useChoice(e) {
+  if (Object.keys(S.words).length < 4) return false;
+  return pref.mode === "choice" || (pref.mode === "mix" && (e.box || 0) < 2);
+}
+function options(e) {
+  const others = Object.values(S.words).filter(o => o.word !== e.word && o.pt.length).sort(() => Math.random() - .5).slice(0, 3);
+  const opt = pref.dir === "en" ? [e.pt[0], ...others.map(o => o.pt[0])] : [e.word, ...others.map(o => o.word)];
+  return opt.sort(() => Math.random() - .5);
+}
+function drawQ() {
+  const q = Q, n = q.list.length;
+  $("#prog").style.width = (q.i / n * 100) + "%";
+  $("#qInfo").textContent = (q.redo ? "Refazendo erros · " : "") + `Pergunta ${Math.min(q.i + 1, n)} de ${n}`;
+  $("#qScore").textContent = `✓ ${q.right}  ✕ ${q.wrongs.length}`;
+  if (q.i >= n) return drawEnd();
+  const e = S.words[q.list[q.i]]; q.answered = false;
+  const top = `<div class="qlab">${pref.dir === "en" ? "O que significa em português?" : "Como se diz em inglês?"}</div>
+    <p class="qword ${pref.dir === "pt" ? "pt" : ""}">${esc(promptText(e))}</p>
+    <div class="qhint">${pref.dir === "en" ? esc(e.phonetic) + (e.audio ? ` <button class="play" data-audio="${esc(e.audio)}" aria-label="Ouvir">▶</button>` : "") : esc(posPT(e.meanings[0]?.pos || ""))}</div>`;
+  if (useChoice(e)) {
+    $("#qc").innerHTML = top + `<div class="opts" id="opts">${options(e).map(o => `<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div><div id="fb"></div>`;
+  } else {
+    $("#qc").innerHTML = top + `<form class="qin" id="qf"><input type="text" id="qa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Digite sua resposta"><button class="btn">Conferir</button></form>
+      <p class="mute" style="margin-top:10px"><a href="#" id="idk">Não sei</a></p><div id="fb"></div>`;
+    $("#qa").focus();
+  }
+}
+$("#qc").addEventListener("submit", ev => { ev.preventDefault(); if (!Q.answered) answer($("#qa").value); });
+$("#qc").addEventListener("click", ev => {
+  const t = ev.target;
+  if (t.dataset.o !== undefined && !Q.answered) {
+    const e = S.words[Q.list[Q.i]], ok = pref.dir === "en" ? e.pt.includes(t.dataset.o) : t.dataset.o === e.word;
+    document.querySelectorAll("#opts button").forEach(b => { if (pref.dir === "en" ? e.pt.includes(b.dataset.o) : b.dataset.o === e.word) b.classList.add("right"); });
+    if (!ok) t.classList.add("wrongp");
+    grade(ok, t.dataset.o);
+  } else if (t.id === "idk") { ev.preventDefault(); if (!Q.answered) answer(""); }
+  else if (t.id === "next") next();
+  else if (t.id === "override") { overrideRight(); }
+});
+function answer(v) { const e = S.words[Q.list[Q.i]], r = check(v, e); grade(r.ok, v, r.almost); }
+function grade(ok, given, almost) {
+  const q = Q, w = q.list[q.i], e = S.words[w]; q.answered = true; q.last = { w, ok, prev: { box: e.box, due: e.due, wrong: e.wrong || 0 } };
+  if (ok) { q.right++; e.box = Math.min((e.box || 0) + 1, 5); if (q.redo) e.wrong = 0; }
+  else { q.wrongs.push(w); e.box = 0; e.wrong = (e.wrong || 0) + 1; }
+  e.due = addDays(INT[e.box]); e.updated = Date.now(); S.log[today()] = (S.log[today()] || 0) + 1; persist(); updBadge();
+  $("#qScore").textContent = `✓ ${q.right}  ✕ ${q.wrongs.length}`;
+  const inp = $("#qa"); if (inp) inp.disabled = true;
+  $("#fb").innerHTML = `<div class="fb ${ok ? "ok" : "bad"}">
+    <h4>${ok ? (almost ? "Certo! Só atenção à escrita" : "Certo!") : (given ? "Errado" : "Tudo bem, agora você aprende")}</h4>
+    ${given && !ok ? `<p>Sua resposta: <b>${esc(given)}</b></p>` : ""}
+    ${almost ? `<p>O jeito certo de escrever: <b>${esc(almost)}</b></p>` : ""}
+    <p>Resposta certa: <b>${esc(answerText(e))}</b></p>
+    ${!ok ? `<p class="mute">Essa palavra foi para a aba Erros.</p>` : ""}
+    <div class="row"><button class="btn" id="next">Próxima →</button>${!ok && given ? `<button class="btn ghost" id="override">Eu estava certo</button>` : ""}</div>
+  </div>
+  <details class="qdet"><summary>Ver a palavra completa</summary>${entryHTML(e)}</details>`;
+  $("#next").focus();
+}
+function overrideRight() { // como no Quizlet: o usuário corrige a conferência
+  const q = Q, l = q.last, e = S.words[l.w]; if (l.ok) return;
+  q.wrongs.pop(); q.right++; e.wrong = l.prev.wrong; if (q.redo) e.wrong = 0; e.box = Math.min((l.prev.box || 0) + 1, 5); e.due = addDays(INT[e.box]); e.updated = Date.now();
+  persist(); updBadge(); toast("Contado como certo"); next();
+}
+function next() { Q.i++; drawQ(); }
+function drawEnd() {
+  const q = Q, n = q.list.length, pct = Math.round(q.right / n * 100);
+  $("#prog").style.width = "100%"; $("#qInfo").textContent = "Revisão concluída";
+  $("#qc").innerHTML = `<div class="qlab">Você acertou</div><div class="sum">${pct}%</div>
+    <p>${q.right} de ${n} palavras</p>
+    ${q.wrongs.length ? `<div class="fb bad" style="margin-top:16px"><h4>Para refazer (${q.wrongs.length})</h4><p>${q.wrongs.map(w => `<b>${esc(w)}</b> — ${esc(S.words[w].pt.slice(0, 2).join(", "))}`).join("<br>")}</p></div>` : `<p class="mute">Nenhum erro. Muito bem!</p>`}
+    <div class="row" style="justify-content:center;margin-top:18px">
+      ${q.wrongs.length ? `<button class="btn acc" id="redoNow">Refazer erros agora</button>` : ""}
+      <button class="btn ghost" id="newRound">Nova revisão</button></div>`;
+  $("#redoNow") && ($("#redoNow").onclick = () => startQuiz([...new Set(q.wrongs)].sort(() => Math.random() - .5), true));
+  $("#newRound").onclick = startFlash;
+}
+$("#quit").onclick = () => { Q = null; startFlash(); };
+document.addEventListener("keydown", e => {
+  if ($("#v-flash").hidden || $("#quiz").hidden || !Q) return;
+  if (e.key === "Enter" && Q.answered && e.target.id !== "next" && e.target.id !== "override") { e.preventDefault(); next(); }
+  else if (!Q.answered && "1234".includes(e.key) && !e.target.matches("input")) document.querySelectorAll("#opts button")[+e.key - 1]?.click();
+});
+
+/* --- aba de erros --- */
+function renderErr() {
+  const ws = Object.values(S.words).filter(e => e.wrong > 0).sort((a, b) => b.wrong - a.wrong || a.word.localeCompare(b.word));
+  $("#redo").textContent = ws.length ? `Refazer ${ws.length} ${ws.length > 1 ? "palavras" : "palavra"}` : "Nada para refazer";
+  $("#redo").disabled = !ws.length; $("#redo").style.opacity = ws.length ? 1 : .5;
+  $("#errList").innerHTML = ws.length ? `<div class="elist">${ws.map(e => `<div class="erow"><span><b data-open="${esc(e.word)}" style="cursor:pointer">${esc(e.word)}</b> <span class="t">— ${esc(e.pt.slice(0, 2).join(", "))}</span></span>
+      <span class="row" style="flex-wrap:nowrap"><span class="cnt">errou ${e.wrong}×</span><button class="btn ghost sm" data-unerr="${esc(e.word)}" aria-label="Tirar da lista">✓</button></span></div>`).join("")}</div>`
+    : `<p class="mute">Nenhum erro pendente. As palavras que você errar nos flashcards aparecem aqui.</p>`;
+}
+$("#redo").onclick = () => { const ws = Object.values(S.words).filter(e => e.wrong > 0).map(e => e.word); startQuiz(ws.sort(() => Math.random() - .5), true); };
+$("#errList").addEventListener("click", ev => { const w = ev.target.dataset.unerr; if (!w) return; S.words[w].wrong = 0; S.words[w].updated = Date.now(); persist(); updBadge(); renderErr(); toast(w + " saiu da lista"); });
+updBadge();
+
+/* ---------- sincronização (GitHub Gist privado) ---------- */
+const FILE = "meu-dicionario.json";
+const gh = (path, opt = {}) => fetch("https://api.github.com" + path, { ...opt, headers: { Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json", ...(opt.body ? {"Content-Type":"application/json"} : {}) } });
+const setDot = (cls, txt) => { $("#dot").className = "dot " + cls; $("#syncTxt").textContent = txt; };
+function merge(r) {
+  for (const [w, ts] of Object.entries(r.deleted || {})) if (!S.words[w] || S.words[w].updated < ts) { delete S.words[w]; S.deleted[w] = Math.max(ts, S.deleted[w] || 0); }
+  for (const [w, e] of Object.entries(r.words || {})) if ((!S.words[w] || S.words[w].updated < e.updated) && !(S.deleted[w] > e.updated)) S.words[w] = e;
+  for (const [d, n] of Object.entries(r.log || {})) S.log[d] = Math.max(n, S.log[d] || 0);
+}
+let busy = false, again = false, timer;
+const queueSync = () => { if (!cfg.token) return; clearTimeout(timer); timer = setTimeout(sync, 1500); };
+async function sync() {
+  if (!cfg.token) return; if (busy) { again = true; return; } busy = true; setDot("", "sincronizando…");
+  try {
+    if (!cfg.gist) {
+      const r = await gh("/gists?per_page=100"); if (r.status === 401) throw new Error("chave inválida");
+      const found = (await r.json()).find(g => g.files[FILE]); if (found) cfg.gist = found.id;
+    }
+    if (cfg.gist) {
+      const r = await gh("/gists/" + cfg.gist);
+      if (r.ok) { const g = await r.json(), f = g.files[FILE]; const txt = f.truncated ? await (await fetch(f.raw_url)).text() : f.content; merge(JSON.parse(txt || "{}")); }
+      else if (r.status === 404) cfg.gist = "";
+      else throw new Error("erro " + r.status);
+    }
+    const body = JSON.stringify({ description:"Meu Dicionário (app)", public:false, files:{ [FILE]: { content: JSON.stringify(S) } } });
+    const w = cfg.gist ? await gh("/gists/" + cfg.gist, { method:"PATCH", body }) : await gh("/gists", { method:"POST", body });
+    if (!w.ok) throw new Error(w.status === 401 ? "chave inválida" : w.status === 403 || w.status === 404 ? "a chave precisa da permissão gist" : "erro " + w.status);
+    cfg.gist ||= (await w.json()).id; store.set(LS+"cfg", JSON.stringify(cfg));
+    persist(false); setDot("on", "sincronizado " + new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));
+    $("#cfgMsg").textContent = "Conectado. Suas " + Object.keys(S.words).length + " palavras estão salvas no GitHub.";
+    updTotal(); if (!$("#v-dict").hidden) renderDict();
+  } catch (e) { setDot("err", "sem sincronizar"); $("#cfgMsg").textContent = "Não sincronizou: " + e.message; }
+  busy = false; if (again) { again = false; sync(); }
+}
+$("#saveTok").onclick = () => { const t = $("#tok").value.trim(); if (!t) return; cfg.token = t; cfg.gist = ""; store.set(LS+"cfg", JSON.stringify(cfg)); $("#tok").value = ""; sync(); };
+$("#syncNow").onclick = sync;
+$("#off").onclick = () => { delete cfg.token; delete cfg.gist; store.set(LS+"cfg", JSON.stringify(cfg)); setDot("", "só neste aparelho"); $("#cfgMsg").textContent = "Desconectado deste aparelho. As palavras continuam aqui."; };
+window.addEventListener("focus", () => cfg.token && sync());
+
+/* ---------- backup ---------- */
+$("#exp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:"application/json"})); a.download = "meu-dicionario-" + today() + ".json"; a.click(); };
+$("#imp").onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { const r = JSON.parse(await f.text()); merge(r.words ? r : { words: r }); persist(); updTotal(); toast("Backup restaurado"); } catch { toast("Arquivo inválido"); } };
+
+updTotal();
+if (cfg.token) { $("#cfgMsg").textContent = "Conectado."; sync(); }
+}
+</script>
+</body>
+</html>
