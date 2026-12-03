@@ -162,6 +162,34 @@ dialog::backdrop{background:#0008}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.entry h2{font-size:28px}}
+nav button{flex:none}
+@media(max-width:600px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  header{padding:12px 14px}
+  .top h1{font-size:19px}
+  .sync{font-size:12px;max-width:45%;text-align:right}
+  nav{position:fixed;left:0;right:0;bottom:0;margin:0;background:#14213d;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px #0004;z-index:20}
+  nav button{padding:12px 2px 10px;font-size:12px;border-bottom:0;border-top:3px solid transparent;white-space:normal;line-height:1.2;position:relative}
+  nav button.on{border-color:var(--acc)}
+  nav .badge{position:absolute;top:4px;right:6px;margin:0}
+  main{padding:14px 12px 40px}
+  .card{padding:16px 14px}
+  .wt,.wt tbody,.wt tr,.wt th,.wt td{display:block;width:auto}
+  .wt th{padding:10px 12px 2px;background:none;border:0;font-size:12px}
+  .wt td{padding:2px 12px 12px}
+  .wt tr{border-bottom:1px solid var(--line)}
+  .wt tr.cl{border-top:3px solid var(--line)}
+  .wt tr.cl th,.wt tr.cl td{border-top:0}
+  .wt tr.tr1{background:light-dark(#fff6e6,#3a2c12)}
+  .wt tr.tr1 td{background:none}
+  .ehead h2{font-size:30px}
+  .qtop{flex-wrap:wrap}
+  .qword{font-size:34px}
+  .fb .row .btn{flex:1}
+  .erow{flex-wrap:wrap}
+  .stat b{font-size:22px}
+  .az button{width:30px;height:30px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -286,6 +314,8 @@ const store = {
 let S;
 try { S = JSON.parse(store.get(LS)) } catch {}
 S ||= { words:{}, deleted:{}, log:{}, updated:0 };
+const cleanPt = arr => (arr || []).map(t => strip(t).trim()).filter(t => /\p{L}/u.test(t));
+Object.values(S.words).forEach(e => { e.pt = cleanPt(e.pt); e.syn ||= []; e.ant ||= []; e.meanings ||= []; });
 let cfg = {}; try { cfg = JSON.parse(store.get(LS+"cfg") || "{}"); } catch {}
 const persist = (push = true) => { S.updated = Date.now(); store.set(LS, JSON.stringify(S)); if (push) queueSync(); };
 
@@ -599,7 +629,7 @@ const gh = (path, opt = {}) => fetch("https://api.github.com" + path, { ...opt, 
 const setDot = (cls, txt) => { $("#dot").className = "dot " + cls; $("#syncTxt").textContent = txt; };
 function merge(r) {
   for (const [w, ts] of Object.entries(r.deleted || {})) if (!S.words[w] || S.words[w].updated < ts) { delete S.words[w]; S.deleted[w] = Math.max(ts, S.deleted[w] || 0); }
-  for (const [w, e] of Object.entries(r.words || {})) if ((!S.words[w] || S.words[w].updated < e.updated) && !(S.deleted[w] > e.updated)) S.words[w] = e;
+  for (const [w, e] of Object.entries(r.words || {})) if ((!S.words[w] || S.words[w].updated < e.updated) && !(S.deleted[w] > e.updated)) S.words[w] = { syn:[], ant:[], meanings:[], ...e, pt: cleanPt(e.pt) };
   for (const [d, n] of Object.entries(r.log || {})) S.log[d] = Math.max(n, S.log[d] || 0);
 }
 let busy = false, again = false, timer;
